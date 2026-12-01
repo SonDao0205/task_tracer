@@ -157,6 +157,40 @@ function markTaskStatus(
   console.log(`Task marked as ${status} (ID: ${id})`);
 }
 
+const VALID_STATUSES: readonly TaskStatus[] = ["todo", "in-progress", "done"];
+
+function listTasks(statusArg: string | undefined): void {
+  if (
+    statusArg !== undefined &&
+    !VALID_STATUSES.includes(statusArg as TaskStatus)
+  ) {
+    console.error(
+      `Lỗi: Trạng thái không hợp lệ "${statusArg}". Chỉ hỗ trợ: todo, in-progress, done.`,
+    );
+    process.exitCode = 1;
+    return;
+  }
+
+  const tasks = readTasks();
+  const filteredTasks =
+    statusArg === undefined
+      ? tasks
+      : tasks.filter((task) => task.status === statusArg);
+
+  if (filteredTasks.length === 0) {
+    console.log(
+      statusArg === undefined
+        ? "Danh sách task đang trống."
+        : `Không có task nào có trạng thái "${statusArg}".`,
+    );
+    return;
+  }
+
+  for (const task of filteredTasks) {
+    console.log(`[${task.id}] (${task.status}) ${task.description}`);
+  }
+}
+
 const args = process.argv.slice(2);
 const command = args[0];
 
@@ -175,6 +209,9 @@ switch (command) {
     break;
   case "mark-done":
     markTaskStatus(args[1], "done");
+    break;
+  case "list":
+    listTasks(args[1]);
     break;
   default:
     console.log("Command not available!");
