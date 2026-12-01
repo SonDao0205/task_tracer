@@ -132,6 +132,31 @@ function updateTask(
   console.log(`Task updated successfully (ID: ${id})`);
 }
 
+function markTaskStatus(
+  idArg: string | undefined,
+  status: Extract<TaskStatus, "in-progress" | "done">,
+): void {
+  const id = parseTaskId(idArg, `mark-${status} 1`);
+  if (id === null) {
+    return;
+  }
+
+  const tasks = readTasks();
+  const task = tasks.find((t) => t.id === id);
+
+  if (!task) {
+    console.error(`Không tìm thấy task có ID: ${id}`);
+    process.exitCode = 1;
+    return;
+  }
+
+  task.status = status;
+  task.updatedAt = new Date().toISOString();
+
+  writeTasks(tasks);
+  console.log(`Task marked as ${status} (ID: ${id})`);
+}
+
 const args = process.argv.slice(2);
 const command = args[0];
 
@@ -144,6 +169,12 @@ switch (command) {
     break;
   case "delete":
     deleteTask(args[1]);
+    break;
+  case "mark-in-progress":
+    markTaskStatus(args[1], "in-progress");
+    break;
+  case "mark-done":
+    markTaskStatus(args[1], "done");
     break;
   default:
     console.log("Command not available!");
