@@ -70,7 +70,9 @@ function deleteTask(idArg: string | undefined): void {
 
   const id = Number(idArg);
   if (!Number.isInteger(id) || id <= 0) {
-    console.error(`Lỗi: ID không hợp lệ "${idArg}". ID phải là số nguyên dương.`);
+    console.error(
+      `Lỗi: ID không hợp lệ "${idArg}". ID phải là số nguyên dương.`,
+    );
     process.exitCode = 1;
     return;
   }
