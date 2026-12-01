@@ -41,11 +41,36 @@ function addTask(description) {
     writeTasks(tasks);
     console.log(`Task added successfully (ID: ${newTask.id})`);
 }
+function deleteTask(idArg) {
+    if (!idArg) {
+        console.error("Lỗi: Vui lòng nhập ID của task cần xoá. Ví dụ: delete 1");
+        process.exitCode = 1;
+        return;
+    }
+    const id = Number(idArg);
+    if (!Number.isInteger(id) || id <= 0) {
+        console.error(`Lỗi: ID không hợp lệ "${idArg}". ID phải là số nguyên dương.`);
+        process.exitCode = 1;
+        return;
+    }
+    const tasks = readTasks();
+    const updatedTasks = tasks.filter((task) => task.id !== id);
+    if (updatedTasks.length === tasks.length) {
+        console.error(`Không tìm thấy task có ID: ${id}`);
+        process.exitCode = 1;
+        return;
+    }
+    writeTasks(updatedTasks);
+    console.log(`Task deleted successfully (ID: ${id})`);
+}
 const args = process.argv.slice(2);
 const command = args[0];
 switch (command) {
     case "add":
         addTask(args[1]);
+        break;
+    case "delete":
+        deleteTask(args[1]);
         break;
     default:
         console.log("Command not available!");
