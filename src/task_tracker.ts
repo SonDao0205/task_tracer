@@ -61,11 +61,11 @@ function addTask(description: string | undefined): void {
   console.log(`Task added successfully (ID: ${newTask.id})`);
 }
 
-function deleteTask(idArg: string | undefined): void {
+function parseTaskId(idArg: string | undefined, example: string): number | null {
   if (!idArg) {
-    console.error("Lỗi: Vui lòng nhập ID của task cần xoá. Ví dụ: delete 1");
+    console.error(`Lỗi: Vui lòng nhập ID của task. Ví dụ: ${example}`);
     process.exitCode = 1;
-    return;
+    return null;
   }
 
   const id = Number(idArg);
@@ -74,6 +74,15 @@ function deleteTask(idArg: string | undefined): void {
       `Lỗi: ID không hợp lệ "${idArg}". ID phải là số nguyên dương.`,
     );
     process.exitCode = 1;
+    return null;
+  }
+
+  return id;
+}
+
+function deleteTask(idArg: string | undefined): void {
+  const id = parseTaskId(idArg, "delete 1");
+  if (id === null) {
     return;
   }
 
@@ -90,12 +99,48 @@ function deleteTask(idArg: string | undefined): void {
   console.log(`Task deleted successfully (ID: ${id})`);
 }
 
+function updateTask(
+  idArg: string | undefined,
+  description: string | undefined,
+): void {
+  const id = parseTaskId(idArg, 'update 1 "Buy groceries and cook dinner"');
+  if (id === null) {
+    return;
+  }
+
+  if (!description || description.trim() === "") {
+    console.error(
+      'Lỗi: Vui lòng nhập mô tả mới cho task. Ví dụ: update 1 "Buy groceries and cook dinner"',
+    );
+    process.exitCode = 1;
+    return;
+  }
+
+  const tasks = readTasks();
+  const task = tasks.find((t) => t.id === id);
+
+  if (!task) {
+    console.error(`Không tìm thấy task có ID: ${id}`);
+    process.exitCode = 1;
+    return;
+  }
+
+  task.description = description.trim();
+  task.updatedAt = new Date().toISOString();
+
+  writeTasks(tasks);
+  console.log(`Task updated successfully (ID: ${id})`);
+}
+
 const args = process.argv.slice(2);
 const command = args[0];
 
 switch (command) {
   case "add":
     addTask(args[1]);
+    break;
+  case "update":
+    updateTask(args[1], args[2]);
     break;
   case "delete":
     deleteTask(args[1]);
